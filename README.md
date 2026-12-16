@@ -46,6 +46,12 @@ Stress-test a plan, spec, or design decision by having Fable grill it — before
 
 Usage: say "grill fable", "have fable grill this design", "write me a grill prompt", or "let fable pre-answer the grill".
 
+### `/akimaxxing`
+
+A first-principles, whole-product audit-and-optimize skill. It starts by questioning purpose and assumptions — in the AI era, is this just a commodity CRUD SaaS? If it's an agent product, is every **decision edge** in the directed cyclic graph actually driven by LLM intelligence rather than hard-coded human rules (the skill reconstructs the graph and labels each edge `LLM` / `RULE` / `EVENT` / `USER`)? If the purpose is a straightforward SaaS/Web product it skips the philosophy and goes straight to optimization. Then it runs an evidence-driven diagnosis across frontend, backend, interaction and UI/UX using a 25-category, 250+ term vocabulary (interaction feel, motion, state continuity, reliability, HCI, IA, perception, ergonomics, typography, accessibility, AI interaction, error tolerance, design systems, plus lighting, CMF, color, composition, grid, motion physics, visual styles, brand, spatial texture, dataviz, AI visual control). Findings must carry evidence (`file:line` / measurement / screenshot / repro), are tagged with exact vocabulary terms, deduplicated by root cause, and prioritized P0/P1/P2. Output is a report under `docs/audits/`; after user confirmation it can apply small fixes with verification, while structural work hands off to `write-spec` → `write-plan` → `implement-plan`. Default is read-only — no code changes without confirmation.
+
+Usage: `/akimaxxing [project-path]` (defaults to the current repo)
+
 ## Installation
 
 ```
