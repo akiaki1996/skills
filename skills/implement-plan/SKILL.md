@@ -1,6 +1,6 @@
 ---
 name: implement-plan
-description: Implement a structured plan document. Read the plan (the construction blueprint — ordered tasks with complete code), skim the linked spec for background, create a worktree, execute each task test-first, then push and open a PR.
+description: Implement a structured plan document. Read the plan (the construction blueprint — ordered tasks and verification), skim the linked spec for background, create a worktree, execute each task test-first, then push and open a PR.
 disable-model-invocation: true
 ---
 
@@ -8,7 +8,7 @@ The plan path is the argument the user passed after the skill name (e.g. `/imple
 
 ## 1. Read the plan (authority) + skim the spec (background)
 
-**The plan is the construction blueprint and the authoritative source for what to do** — it has ordered Tasks, each with complete copy-pasteable code and exact verify commands. Read it in full:
+**The plan is the construction blueprint and the authoritative source for what to do** — it has ordered Tasks, with outcomes, dependencies, tests and verification commands. Read it in full:
 
 - **Header** — `Goal` / `Architecture` / `Tech Stack`, and the **`对应 spec:`** field (a path to the design spec).
 - **`Global Constraints`** — project-wide rules that apply to every Task; honour all of them.
@@ -70,10 +70,10 @@ Rules:
 
 ## 3. Implement — execute the plan's Tasks (tdd: red first, then green)
 
-Work through the plan's **Task 序列 in order**. Each Task carries its own complete code and commands; **executing a Task's 5 steps IS the tdd red-green-refactor cycle**:
+Work through the plan's **Task 序列 in order**. Adapt each Task to the actual codebase while preserving its intended outcome and constraints; **executing a Task's 5 steps IS the tdd red-green-refactor cycle**:
 
-1. Write the failing test from the Task (run it, confirm it goes **red** for the right reason).
-2. Write the minimal implementation from the Task (run the test, confirm **green**).
+1. Write the failing test for the Task (run it, confirm it goes **red** for the right reason).
+2. Write the minimal implementation for the Task (run the test, confirm **green**).
 3. Commit as the Task specifies, then move to the next Task.
 
 Honour every rule in the plan's **`Global Constraints`** as you code. When a constraint says "守 SSOT" or references a memory key, honour the design intent — don't shortcut it.

@@ -34,14 +34,6 @@ digraph handoff_flow {
 - 用户明确提到"交接"、"新会话"、"context too long"
 - 复杂任务的中途，预期还需要大量对话
 
-## Quick Reference
-
-| 时机 | 动作 |
-|------|------|
-| 上下文过长 | 使用 `/handoff` 命令 |
-| 用户主动要求 | 使用 `/handoff` 命令 |
-| 需要保存当前状态 | 使用 `/handoff` 命令 |
-
 ## Structure
 
 交接文档包含以下部分：
@@ -104,7 +96,7 @@ digraph commit_flow {
 
 ## Example
 
-参见：[/home/qiuyangwang/prompts/handoff.md](/home/qiuyangwang/prompts/handoff.md)
+参见项目 `docs/handoffs/` 下的历史交接文档，结合上面的结构编写。
 
 ## Usage
 

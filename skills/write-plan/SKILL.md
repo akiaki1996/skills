@@ -1,6 +1,6 @@
 ---
 name: write-plan
-description: 将已确认的 spec 转成详细实施 plan（施工图：有序 Task + 完整代码 + 红绿 commit），写入 docs/plans/。给 implement-plan 直接照落地。在 spec 已确认、准备派实施时触发。
+description: 将已确认的 spec 转成详细实施 plan（有序 Task + 验证 + 红绿 commit），写入 docs/plans/。给 implement-plan 直接照落地。在 spec 已确认、准备派实施时触发。
 model-invoked: true
 ---
 
@@ -10,9 +10,9 @@ model-invoked: true
 
 ## plan 是什么
 
-- **plan = 施工图**：回答"怎么做、按什么顺序"。把 spec 拆成有序 Task，每 Task 含完整可复制代码 + 精确命令 + 期望输出。
-- **plan 是实施权威**：implement-plan 照 plan 的 Task 逐步落地；spec 只作背景理解。
-- **SSOT**：完整实现代码只在 plan（不在 spec 重复）。
+- **plan = 施工图**：回答"怎么做、按什么顺序"。把 spec 拆成有序 Task，每 Task 说明预期结果、依赖、测试和真实验证命令；必要时给关键代码。
+- **plan 是实施权威**：implement-plan 按 Task 落地并根据实际代码调整；spec 提供设计和验收背景。
+- **SSOT**：避免在 spec 和 plan 重复设计内容。
 
 ## 触发条件
 
@@ -27,19 +27,9 @@ model-invoked: true
 - **plan 存放惯例**：项目里已有 plan 目录吗？沿用它（否则默认 `docs/plans/`）
 - **测试目录 + 命名**：新测试放哪、怎么命名（照项目惯例）
 
-## 落笔方式：大纲先行 + 逐 Task 分块（硬约束）
+## 落笔方式
 
-plan 含完整代码，单份目标 **≤800 行**。一次 `Write` 写全文会生成巨型 chunk、撑爆上下文，必须分两步：
-
-1. **先写骨架 + Task 大纲**（一次 `Write`，≤120 行）：元信息、Global Constraints、Task 列表。每个 Task 只写标题 + Files + Interfaces + Depends on + 占位符 `<!-- TODO: task-N -->`，**不贴代码**。
-2. **先自查大纲再填充**：对着下文交叉检查 1-5 过一遍（粒度 ≤100 行、DAG、垂直切片、验收可判、收尾覆盖）。拆分不合理就在大纲阶段改，别等写完代码才发现要返工。
-3. **逐 Task 填充**（一次 `Edit` 只填一个 Task，`old_string` = `<!-- TODO: task-N -->`）：单块 **≤150 行**。超了 → 该 Task 粒度不合格，回大纲拆成两个 Task 再填，不要加大 chunk。
-4. **进度 = 剩余占位符**：`grep -n 'TODO: task-' <plan文件>` 为空即写完，不需要额外进度文件。
-5. **禁止**：骨架之后用 `Write` 整文件覆盖；写完 `Read` 全文回读；一次 Edit 塞多个 Task。
-6. **共用代码只写一次**：被多个 Task 复用的 fixture / 类型 / helper，在大纲后单列 `## Shared Code` 一节集中给出，Task 里写"使用 Shared Code 的 `X`，不变"。
-7. **改动既有文件**：给"定位锚点 + 替换后的完整函数/方法"，不要重贴整个文件。
-8. **超 800 行就拆 plan**：说明覆盖范围过大——按阶段拆成多份 plan（`-plan-1` / `-plan-2`，各含完整 Task 序列），或把非核心 Task 明确移出范围。
-9. **上下文被压缩后恢复**：`grep -n 'TODO: task-'` 找到下一个 Task，只 `Read` 占位符附近（offset/limit），不要整读全文。
+先检查任务粒度、依赖、验收和收尾覆盖。较长 plan 可先写大纲再逐 Task 填充；完成后检查占位符并回读相关章节，确保任务、约束与 spec 验收一致。按需提供接口或关键代码，不要求预写完整实现。
 
 ## Plan 文档的固定结构
 
@@ -61,7 +51,7 @@ plan 含完整代码，单份目标 **≤800 行**。一次 `Write` 写全文会
 **Tech Stack:** <语言 + 框架 + 测试工具。标注：改动面（前端/后端/跨层）>
 ```
 
-> **`对应 spec` 字段是必填的**——implement-plan 靠它顺藤读到 spec 建立背景理解。plan 是实施权威（含完整代码），spec 是"为什么"的背景（功能说明）。
+> **`对应 spec` 字段是必填的**——implement-plan 靠它顺藤读到 spec 建立背景理解。plan 是实施权威，spec 是"为什么"的背景（功能说明）。
 
 ### Global Constraints 段
 
@@ -84,7 +74,7 @@ plan 含完整代码，单份目标 **≤800 行**。一次 `Write` 写全文会
 
 每个 task 按固定格式：
 
-```markdown
+````markdown
 ### Task N: <任务名>
 
 **Files:**
@@ -98,7 +88,7 @@ plan 含完整代码，单份目标 **≤800 行**。一次 `Write` 写全文会
 
 - [ ] **Step 1: Write the failing test**
 
-<完整测试代码，可直接复制运行>
+<测试行为、输入及关键断言>
 
 - [ ] **Step 2: Run test to verify it fails**
 
@@ -107,7 +97,7 @@ Expected: FAIL with `<期望的失败信息>`
 
 - [ ] **Step 3: Write minimal implementation**
 
-<完整实现代码>
+<预期结果和实现方向；必要时给关键代码>
 
 - [ ] **Step 4: Run test to verify it passes**
 
@@ -120,7 +110,7 @@ Expected: PASS (N tests)
 git add <文件列表>
 git commit -m "<commit message>"
 ```
-```
+````
 
 ### Task 间依赖
 
@@ -165,9 +155,7 @@ git commit -m "<commit message>"
 
 ### 1. 确保每个 task 的粒度可在一个实现 session 内完成
 
-- 每个 task 对应 1-3 个文件
-- 每个 task 的代码量适中（约 ≤100 行 new + modify）
-- Task 总数与 spec 复杂度匹配（简单重构 3-5 task，复杂功能 8-15 task）
+- 每个 task 范围适中，有明确结果和可独立验证的测试；按实际依赖和复杂度拆分。
 
 ### 2. 确保 task 之间没有循环依赖
 

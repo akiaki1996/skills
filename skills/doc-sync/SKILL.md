@@ -3,8 +3,8 @@ name: doc-sync
 description: >
   把最近一批 handoff + 新 plan/spec 里已发生的事实和决策"回流"到项目级文档
   (CLAUDE.md / docs/milestone/README.md + 各 milestone / docs/adr/)，同时检测
-  并删除/收敛文档里已被推翻或过期的内容。第一性原理是漂移修正(drift
-  correction)，不是 append——回流必须包含删除与收敛，CLAUDE.md 行数和 milestone
+  并检查文档里已被推翻或过期的内容，按证据删除或收敛。第一性原理是漂移修正(drift
+  correction)，不是 append——回流必须检查是否需要删除或收敛，CLAUDE.md 行数和 milestone
   活跃表行数是观测指标，只增不减要报警。借鉴 read-handoff 的"git 是真相"原则：
   handoff 里说"X 已合 dev"要先 git log / gh 核实再回流。三类改动分待遇：机械更新
   直接写、语义收敛写但在报告高亮、新建要给判断依据且受配额限制。Use when user
@@ -19,7 +19,7 @@ disable-model-invocation: true
 
 # doc-sync
 
-把"已发生但未回流"的事实/决策同步进项目级文档，**同时删除/收敛过期内容**。
+把"已发生但未回流"的事实/决策同步进项目级文档，**同时检查过期内容并按需删除/收敛**。
 第一性原理 = **drift correction，不是 append**。项目文档是"当前真相的精炼快照"，
 回流 = 把文档拉齐到 handoff 暴露的最新真相，包括删掉过期的。
 
@@ -40,7 +40,7 @@ disable-model-invocation: true
 ## Hard rules（先读，违反即停）
 
 1. **git / gh 是真相，handoff 文字其次。** handoff 里"X 已合 dev / PR #N merged / issue CLOSED"必须先 `git log dev` 或 `gh issue view` 核实再回流。未通过核实的事实**不得**写进 CLAUDE.md / milestone 当既成事实——只能写"handoff 称已合，待核实(per handoff YYYY-MM-DD)"或干脆不回流该条。详见 §git 校准。
-2. **回流必须含删除/收敛，禁止只增不改。** 每次回流报告必须列"删了什么 / 收敛了什么"。若某次回流零删除零收敛，必须在报告里显式写原因(如"本期全是新 track 立项，无过期内容可删")。**只找"能加什么"而不找"能删什么"是本 skill 的失败模式。**
+2. **回流必须检查过期内容，按需删除/收敛。** 每次回流报告必须列"删了什么 / 收敛了什么"。若某次回流零删除零收敛，必须在报告里显式写原因(如"本期全是新 track 立项，无过期内容可删")。**只找"能加什么"而不找"能删什么"是本 skill 的失败模式。**
 3. **观测指标红线。** 写完后报 `wc -l CLAUDE.md` + 活跃表行数 + 已完成表行数，对比上次回流基线。若 CLAUDE.md 行数和活跃表行数**都比上次只增不减**，→ 报警暂停，让用户确认是否真需要增长。自检："连续 5 次运行本 skill，CLAUDE.md 会稳定/变短还是稳定变长？"后者触发报警。
 4. **三类改动分待遇。** 机械(mechanical)直接写、语义(semantic)写但报告高亮+给理由、新建(new)写但必须过"新建判定门"且受配额(单次 ADR≤1、milestone≤2)。详见 §三类改动。
 5. **新建是例外不是默认。** 默认动作是塞进既有文档(semantic)。起新 milestone / ADR 必须过判定门 + 给"为什么不是旧 track 延续"的判断依据。

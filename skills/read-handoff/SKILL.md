@@ -90,7 +90,6 @@ ls docs/superpowers/specs/ docs/specs/ docs/plans/ 2>/dev/null | grep "<handoff�
 
 ## Key Principles
 
-- **handoff 会过期，git 是真相**：先信 git 现状，再信 handoff 文字。任何「待做/已完成」论断都用 commit 核一遍。
 - **不重复劳动**：handoff 写后被做掉的事，明确标出，别让用户/下个 agent 重做。
 - **只读不写**：本 skill 只读 + 汇报 + 反问；改 git/代码留给用户确认后的下一步。
 - **歧义就问**：找不准 handoff、判不准某项是否完成 → 列证据问用户，不猜。
